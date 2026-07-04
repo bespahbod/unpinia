@@ -6,8 +6,8 @@ import { createPersistedState } from '../src/index'
 function freshPinia(temporalDefault?: boolean) {
   const pinia = createPinia()
   pinia.use(createPersistedState(temporalDefault ? { temporal: true } : {}))
-  // Plugins registered via pinia.use() only run once the pinia is installed on
-  // an app (they sit in `toBeInstalled` until then).
+  // 🥀 plugin haee ke ba pinia use register mishan faghat vaghti ejra mishan ke
+  // pinia rooye ye app install beshe ta un moghe tuye tobeinstalled mimunan
   createApp({}).use(pinia)
   setActivePinia(pinia)
   return pinia
@@ -72,12 +72,12 @@ describe('temporal — undo/redo', () => {
     const s = useCounter()
     s.$patch({ count: 1 })
     s.$patch({ count: 2 })
-    s.$patch({ count: 3 }) // past=[0,1,2], cur=3
-    s.$undo!(2) // -> cur=1, past=[0], future=[3,2]
+    s.$patch({ count: 3 }) // past 0 1 2 cur 3
+    s.$undo!(2) // cur 1 past 0 future 3 2
     expect(s.count).toBe(1)
     expect(s.$history!.past.length).toBe(1)
     expect(s.$history!.future.length).toBe(2)
-    s.$redo!(2) // -> cur=3, past=[0,1,2], future=[]
+    s.$redo!(2) // cur 3 past 0 1 2 future khali
     expect(s.count).toBe(3)
     expect(s.$history!.future.length).toBe(0)
   })
@@ -96,12 +96,12 @@ describe('temporal — re-entrancy guard (the load-bearing invariant)', () => {
   it('the restore $patch does NOT record itself as a new mutation', () => {
     const s = useCounter()
     s.$patch({ count: 1 })
-    s.$patch({ count: 2 }) // past=[0,1], future=[]
+    s.$patch({ count: 2 }) // past 0 1 future khali
 
-    s.$undo!() // restores 1 — the restore $patch re-fires $subscribe
+    s.$undo!() // 🌹 1 ro restore mikone patch e restore dobare subscribe ro fire mikone
 
-    // If the guard failed: restore would push {count:2} back to past (len 2)
-    // and wipe future (len 0). The guard makes exactly one entry move past->future.
+    // 🥀 age guard fail mishod restore count 2 ro barmigardund tuye past len 2 va
+    // future ro pak mikard len 0 guard daghighan yek entry ro past future jabeja mikone 🍷
     expect(s.count).toBe(1)
     expect(s.$history!.past.length).toBe(1)
     expect(s.$history!.future.length).toBe(1)
@@ -112,7 +112,7 @@ describe('temporal — re-entrancy guard (the load-bearing invariant)', () => {
     s.$patch({ count: 1 })
     s.$patch({ count: 2 })
     s.$undo!()
-    s.$redo!() // restore of {count:2}
+    s.$redo!() // restore e count 2
 
     expect(s.count).toBe(2)
     expect(s.$history!.past.length).toBe(2)
@@ -123,9 +123,9 @@ describe('temporal — re-entrancy guard (the load-bearing invariant)', () => {
     const s = useCounter()
     s.$patch({ count: 1 })
     s.$patch({ count: 2 })
-    s.$undo!() // future=[2]
+    s.$undo!() // future 2
     expect(s.$history!.canRedo).toBe(true)
-    s.$patch({ count: 9 }) // branch — must wipe future
+    s.$patch({ count: 9 }) // branch bayad future pak beshe
     expect(s.$history!.future.length).toBe(0)
     expect(s.$history!.canRedo).toBe(false)
   })
@@ -137,12 +137,12 @@ describe('temporal — sync flush (same-tick mutation after restore)', () => {
   it('a direct mutation in the SAME tick right after undo is recorded and clears redo', () => {
     const s = useCounter()
     s.$patch({ count: 1 })
-    s.$patch({ count: 2 }) // past=[0,1], future=[]
-    s.$undo!() // count 1, future=[2]
+    s.$patch({ count: 2 }) // past 0 1 future khali
+    s.$undo!() // count 1 future 2
     expect(s.$history!.canRedo).toBe(true)
 
-    // No nextTick: direct assignment in the same synchronous tick as the undo.
-    // Pre-flush would drop this (isListening still false); sync flush records it.
+    // bedun e nexttick assignment e direct tuye hamun tick e synchronous e undo
+    // pre flush in ro mindakht 🥀 islistening hanuz false e sync flush record esh mikone 🍷
     s.count = 9
     expect(s.count).toBe(9)
     expect(s.$history!.canRedo).toBe(false)
@@ -165,9 +165,9 @@ describe('temporal — snapshot isolation (structuredClone)', () => {
 
   it('mutating live state does not corrupt stored history snapshots', () => {
     const s = useCounter()
-    s.$patch((state) => { state.list.push(4) }) // past snapshot should hold [1,2,3]
+    s.$patch((state) => { state.list.push(4) }) // snapshot e past bayad 1 2 3 ro dashte bashe
     s.$patch((state) => { state.list.push(5) })
-    // Corruption check: the earliest snapshot must be untouched by later mutations.
+    // 🌹 check e corruption ghadimi tarin snapshot nabayad ba mutation haye badi dast khorde bashe
     expect(s.$history!.past[0].list).toEqual([1, 2, 3])
     s.$undo!()
     s.$undo!()
@@ -187,10 +187,10 @@ describe('temporal — limit (ring buffer)', () => {
     s.$patch({ n: 1 })
     s.$patch({ n: 2 })
     s.$patch({ n: 3 })
-    s.$patch({ n: 4 }) // 4 mutations, cap 2
+    s.$patch({ n: 4 }) // 4 mutation cap 2
 
     expect(s.$history!.past.length).toBe(2)
-    // oldest kept should be the 'before' states of the last two mutations: 2 and 3
+    // ghadimi tarin e negah dashte shode bayad state haye ghabl e do mutation e akhar bashe 2 va 3
     expect(s.$history!.past.map((p: any) => p.n)).toEqual([2, 3])
   })
 })
@@ -200,16 +200,16 @@ describe('temporal — pause / resume / clear', () => {
 
   it('pause stops recording; resume restarts it without back-dating paused edits', () => {
     const s = useCounter()
-    s.$patch({ count: 1 }) // recorded
+    s.$patch({ count: 1 }) // record shod
     s.$pause!()
-    s.$patch({ count: 2 }) // not recorded
-    s.$patch({ count: 3 }) // not recorded
+    s.$patch({ count: 2 }) // record nashod
+    s.$patch({ count: 3 }) // record nashod
     expect(s.$history!.past.length).toBe(1)
     expect(s.$history!.isTracking).toBe(false)
 
     s.$resume!()
     expect(s.$history!.isTracking).toBe(true)
-    s.$patch({ count: 4 }) // recorded; 'before' baseline is 3, not 1
+    s.$patch({ count: 4 }) // record shod baseline e ghabl 3 e na 1
     expect(s.$history!.past.length).toBe(2)
     expect((s.$history!.past.at(-1) as any).count).toBe(3)
   })
@@ -238,10 +238,10 @@ describe('temporal — equality (skip no-op entries)', () => {
       },
     })
     const s = useEq()
-    s.$patch({ note: 'y' }) // count unchanged -> skipped
-    s.$patch({ note: 'z' }) // count unchanged -> skipped
+    s.$patch({ note: 'y' }) // count taghir nakarde skip shod
+    s.$patch({ note: 'z' }) // count taghir nakarde skip shod
     expect(s.$history!.past.length).toBe(0)
-    s.$patch({ count: 1 }) // count changed -> recorded
+    s.$patch({ count: 1 }) // count avaz shod record shod
     expect(s.$history!.past.length).toBe(1)
   })
 })
@@ -260,7 +260,7 @@ describe('temporal — partial tracking (pick)', () => {
     s.$patch({ tracked: 2 })
     s.$undo!()
     expect(s.tracked).toBe(1)
-    // ignored is untouched by restore (not in the snapshot)
+    // ignored ba restore dast nakhorde tuye snapshot nist
     expect(s.ignored).toBe(100)
   })
 })
@@ -289,9 +289,9 @@ describe('temporal — coexistence with persistence', () => {
 
     s.$undo!()
     expect(s.count).toBe(1)
-    // the restore $patch must flow through the persistence subscribe (NOT guarded)
+    // 🌹 patch e restore bayad az subscribe e persistence rad beshe guard nemishe
     expect(JSON.parse(mem.getItem('pt')!).count).toBe(1)
-    // ...but must NOT create a spurious temporal entry
+    // vali nabayad ye entry e temporal e ezafi besaze
     expect(s.$history!.past.length).toBe(1)
     expect(s.$history!.future.length).toBe(1)
   })

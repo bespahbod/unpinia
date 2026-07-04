@@ -2,34 +2,34 @@ import type { Path } from 'deep-pick-omit'
 import type { PiniaPluginContext, StateTree } from 'pinia'
 
 /**
- * Synchronous storage based on Web Storage API.
+ * storage e synchronous ke bar paye ye web storage api kar mikone
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Storage
  */
 export interface StorageLike {
   /**
-   * Get a key's value if it exists.
+   * meghdar e ye key ro age vojud dashte bashe migire
    */
   getItem: (key: string) => string | null
 
   /**
-   * Set a key with a value, or update it if it exists.
+   * ye key ro ba ye value set mikone ya age vojud dashte bashe update esh mikone
    */
   setItem: (key: string, value: string) => void
 }
 
 /**
- * Serializer implementation to stringify/parse state.
+ * piyade sazi ye serializer baraye stringify va parse kardan e state
  */
 export interface Serializer {
   /**
-   * Serialize state into string before storing.
+   * state ro ghabl az zakhire be string serialize mikone
    * @default JSON.stringify
    * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify
    */
   serialize: (data: StateTree) => string
 
   /**
-   * Deserializes string into state before hydrating.
+   * string ro ghabl az hydrate be state deserialize mikone
    * @default destr
    * @see https://github.com/unjs/destr
    */
@@ -38,44 +38,44 @@ export interface Serializer {
 
 export interface Persistence<State extends StateTree = StateTree> {
   /**
-   * Storage key to use.
+   * key e storage ke estefade mishe
    * @default $store.id
    */
   key: string
 
   /**
-   * Log errors in console.
+   * error ha ro tuye console log mikone
    * @default false
    */
   debug: boolean
 
   /**
-   * Synchronous storage to persist the state.
+   * storage e synchronous baraye persist kardan e state
    */
   storage: StorageLike
 
   /**
-   * Serializer to serialize/deserialize state into storage.
+   * serializer baraye serialize va deserialize kardan e state be storage
    */
   serializer: Serializer
 
   /**
-   * Hook called before hydrating store.
+   * hook i ke ghabl az hydrate kardan e store seda zade mishe
    */
   beforeHydrate?: (context: PiniaPluginContext) => void
 
   /**
-   * Hook called after hydrating store.
+   * hook i ke bad az hydrate kardan e store seda zade mishe
    */
   afterHydrate?: (context: PiniaPluginContext) => void
 
   /**
-   * Dot-notation paths to pick from state before persisting.
+   * masir haye dot notation ke ghabl az persist az state pick mishan
    */
   pick?: Path<State>[] | string[]
 
   /**
-   * Dot-notation paths to omit from state before persisting.
+   * masir haye dot notation ke ghabl az persist az state omit mishan
    */
   omit?: Path<State>[] | string[]
 }
@@ -87,34 +87,34 @@ export type Persist<State extends StateTree = StateTree>
  = boolean | PersistenceOptions<State> | PersistenceOptions<State>[]
 
 /**
- * Configuration for the undo/redo (temporal) history layer.
+ * 🌹 tanzimat e layer e history e undo redo temporal
  */
 export interface TemporalOptions<State extends StateTree = StateTree> {
   /**
-   * Maximum number of past states to retain. Oldest entries are dropped once
-   * the cap is reached (ring buffer). `0` means unlimited.
+   * 🌹 hadaksar tedad e state haye past ke negah dashte mishe vaghti be saghf
+   * residim ghadimi tarin entry ha hazf mishan ring buffer 0 yani bi nahayat
    * @default 0
    */
   limit?: number
 
   /**
-   * Dot-notation paths to track. Only these paths are snapshotted and restored.
+   * masir haye dot notation ke track mishan faghat hamin masir ha snapshot va restore mishan
    */
   pick?: Path<State>[] | string[]
 
   /**
-   * Dot-notation paths to exclude from tracking.
+   * masir haye dot notation ke az track kardan hazf mishan
    */
   omit?: Path<State>[] | string[]
 
   /**
-   * Skip recording when the previous and current tracked state are considered
-   * equal. Return `true` to skip the entry.
+   * vaghti state e ghabli va feli ye track shode barabar hesab beshan record ro
+   * skip mikone baraye skip kardan e entry true bargardun
    */
   equality?: (a: StateTree, b: StateTree) => boolean
 
   /**
-   * Deep-clone strategy for history snapshots.
+   * ravesh e deep clone baraye snapshot haye history
    * @default structuredClone
    */
   clone?: <T>(value: T) => T
@@ -124,18 +124,18 @@ export type Temporal<State extends StateTree = StateTree>
  = boolean | TemporalOptions<State>
 
 /**
- * Read-only view of a store's undo/redo history.
+ * ye namaye faghat khandani az history e undo redo e store
  */
 export interface TemporalHistory<State extends StateTree = StateTree> {
-  /** Past states, oldest to newest, excluding the current state. */
+  /** state haye past az ghadimi be jadid bedun e state e feli */
   readonly past: ReadonlyArray<Partial<State>>
-  /** Undone states available for redo. */
+  /** state haye undo shode ke baraye redo mojud an */
   readonly future: ReadonlyArray<Partial<State>>
-  /** Whether there is at least one state to undo. */
+  /** aya haddeaghal ye state baraye undo hast */
   readonly canUndo: boolean
-  /** Whether there is at least one state to redo. */
+  /** aya haddeaghal ye state baraye redo hast */
   readonly canRedo: boolean
-  /** Whether mutations are currently being recorded. */
+  /** aya alan mutation ha record mishan ya na */
   readonly isTracking: boolean
 }
 
@@ -143,65 +143,65 @@ declare module 'pinia' {
   // eslint-disable-next-line unused-imports/no-unused-vars
   export interface DefineStoreOptionsBase<S extends StateTree, Store> {
     /**
-     * Persist store in storage.
+     * store ro tuye storage persist kon
      * @see https://prazdevs.github.io/pinia-plugin-persistedstate
      */
     persist?: Persist<S>
 
     /**
-     * Enable undo/redo history for the store.
+     * history e undo redo ro baraye store faal enable kon
      */
     temporal?: Temporal<S>
   }
 
   export interface PiniaCustomProperties {
     /**
-     * Hydrate store from configured storage.
-     * Present only when persistence is enabled for the store.
-     * Warning: this is for advanced use cases, make sure you know what you're doing.
+     * store ro az storage e tanzim shode hydrate mikone
+     * 🍷 faghat vaghti hast ke persistence baraye store enable bashe
+     * hoshdar in baraye moarede pishrafte ast motmaen sho ke midooni dari chi kar mikoni
      */
     $hydrate?: (opts?: { runHooks?: boolean }) => void
 
     /**
-     * Persist store into configured storage.
-     * Present only when persistence is enabled for the store.
-     * Warning: this is for advanced use cases, make sure you know what you're doing.
+     * store ro tuye storage e tanzim shode persist mikone
+     * faghat vaghti hast ke persistence baraye store enable bashe
+     * hoshdar in baraye moarede pishrafte ast motmaen sho ke midooni dari chi kar mikoni
      */
     $persist?: () => void
 
     /**
-     * Restore the previous state. Present only when `temporal` is enabled.
-     * @param steps number of history entries to step back (default 1)
+     * state e ghabli ro restore mikone faghat vaghti temporal enable bashe
+     * @param steps tedad e entry haye history baraye ye ghadam be aghab pishfarz 1
      */
     $undo?: (steps?: number) => void
 
     /**
-     * Reapply an undone state. Present only when `temporal` is enabled.
-     * @param steps number of history entries to step forward (default 1)
+     * ye state e undo shode ro dobare emal mikone faghat vaghti temporal enable bashe
+     * @param steps tedad e entry haye history baraye ye ghadam be jelo pishfarz 1
      */
     $redo?: (steps?: number) => void
 
     /**
-     * Empty both the past and future history stacks.
-     * Present only when `temporal` is enabled.
+     * har do stack e past va future e history ro khali mikone
+     * faghat vaghti temporal enable bashe
      */
     $clear?: () => void
 
     /**
-     * Stop recording mutations into history.
-     * Present only when `temporal` is enabled.
+     * record kardan e mutation ha tuye history ro motevaghef mikone
+     * faghat vaghti temporal enable bashe
      */
     $pause?: () => void
 
     /**
-     * Resume recording mutations into history.
-     * Present only when `temporal` is enabled.
+     * record kardan e mutation ha tuye history ro az sar migire
+     * faghat vaghti temporal enable bashe
      */
     $resume?: () => void
 
     /**
-     * Read-only view of the store's undo/redo history.
-     * Present only when `temporal` is enabled.
+     * ye namaye faghat khandani az history e undo redo e store
+     * faghat vaghti temporal enable bashe
      */
     $history?: TemporalHistory
   }

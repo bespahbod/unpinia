@@ -20,20 +20,21 @@ import type { TemporalHistory, TemporalOptions } from '../types'
 import { deepOmitUnsafe, deepPickUnsafe } from 'deep-pick-omit'
 import { toRaw } from 'vue'
 
-// structuredClone throws on Vue reactive proxies; unwrap to the raw target
-// first. Since state is captured from the raw object, its children are already
-// plain and clone cleanly.
+// 🥀 structuredclone rooye proxy haye reactive e vue error mide aval bayad ta
+// target e raw baz esh koni chon state az object e raw gerefte mishe child haash
+// az hamun aval plain an va tamiz clone mishan
 function defaultClone<T>(value: T): T {
   return structuredClone(toRaw(value as object)) as T
 }
 
 /**
- * Attach an undo/redo history layer to a store.
+ * 🌹 ye layer e history e undo redo ro be store vasl mikone
  *
- * The restore path (`$patch` inside `restore`) re-fires `$subscribe`; the
- * `isRestoring` flag is what stops that echo from being recorded as a fresh
- * mutation. `$patch` triggers subscriptions synchronously, so the flag reliably
- * brackets the callback — see `test/temporal.test.ts` for the proof.
+ * masir e restore patch i ke tuye restore hast dobare subscribe ro fire mikone
+ * flag e isrestoring hamun chizie ke jelo ye in echo ro migire ta be onvan e ye
+ * mutation e jadid record nashe patch subscription ha ro synchronous seda mizane
+ * pas flag ba etminan callback ro bracket mikone baraye esbat esh test temporal
+ * test ts ro bebin 🍷
  */
 export function createTemporal(
   context: PiniaPluginContext,
@@ -89,10 +90,10 @@ export function createTemporal(
     lastRecorded = current
   }
 
-  // flush: 'sync' gates this on Pinia's `isSyncListening`, which $patch restores
-  // synchronously — unlike the default 'pre' lane's `isListening`, which stays
-  // off until nextTick. Without it, a direct mutation in the same tick right
-  // after an $undo/$redo restore is silently dropped.
+  // 🌹 flush sync in ro be issynclistening e pinia gate mikone ke patch synchronous
+  // barmigardune esh bar khalaf e lane e default e pre ke islistening esh ta nexttick
+  // khamush mimune bedun e in ye mutation e direct tuye hamun tick e bad az undo
+  // redo restore be surat e bi seda drop mishe 🥀
   store.$subscribe(() => record(), { detached: true, flush: 'sync' })
 
   const undo = (steps = 1) => {

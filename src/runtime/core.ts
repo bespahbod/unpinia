@@ -81,9 +81,9 @@ export function createPersistence(
   const persist = options.persist ?? auto
   const temporal = options.temporal ?? temporalDefault
 
-  // HMR handling, ignore stores created as 'hot' stores
+  // 🥀 modiriyat e hmr store haee ke be onvan e store e hot sakhte shodan ro ignore mikone
   if (!(store.$id in pinia.state.value)) {
-    // @ts-expect-error `_s` is a stripped @internal
+    // @ts-expect-error s ye internal e strip shode ast
     const originalStore = (pinia._s as Map<string, StoreGeneric>).get(store.$id.replace('__hot:', ''))
     if (originalStore)
       void Promise.resolve().then(() => originalStore.$persist?.())
@@ -121,8 +121,9 @@ export function createPersistence(
     })
   }
 
-  // Temporal wiring runs after hydration so the seeded baseline reflects the
-  // restored-from-storage state, and is independent of persistence being on.
+  // 🌹 wiring e temporal bad az hydration ejra mishe ta baseline e seed shode hamun
+  // state e restore shode az storage ro neshun bede va mostaghel az ine ke persistence
+  // roshan bashe ya na
   if (temporal)
     createTemporal(context, temporal === true ? {} : temporal)
 }

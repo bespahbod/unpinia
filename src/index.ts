@@ -13,30 +13,30 @@ export type {
 }
 
 /**
- * Options passed to `createPersistedState` to apply globally.
+ * option haee ke be createPersistedState pass mishan ta be surat e global emal beshan
  */
 export type PluginOptions = Pick<
   PersistenceOptions,
   'storage' | 'debug' | 'serializer'
 > & {
   /**
-   * Global key generator, allow pre/postfixing store keys.
+   * sazande ye key e global ejaze ye pre postfix kardan e key haye store ro mide
    */
   key?: (storeKey: string) => string
 
   /**
-   * Automatically persist all stores with global defaults, opt-out individually.
+   * hame ye store ha ro ba default haye global khodkar persist mikone opt out be surat e ferdi
    */
   auto?: boolean
 
   /**
-   * Global default for the undo/redo history layer, opt-in/out per store.
+   * default e global baraye layer e history e undo redo opt in out har store
    */
   temporal?: Temporal
 }
 
 /**
- * Create a Pinia persistence plugin with an optional undo/redo history layer.
+ * 🌹 ye plugin e persistence e pinia ba ye layer e ekhtiari ye history e undo redo misaze
  * @see https://prazdevs.github.io/pinia-plugin-persistedstate/
  */
 export function createPersistedState(options: PluginOptions = {}) {
@@ -63,7 +63,7 @@ export function createPersistedState(options: PluginOptions = {}) {
 }
 
 /**
- * Pinia plugin to persist stores with undo/redo history.
+ * plugin e pinia baraye persist kardan e store ha ba history e undo redo
  * @see https://prazdevs.github.io/pinia-plugin-persistedstate/
  */
 export default createPersistedState()
