@@ -1,0 +1,71 @@
+{
+  "name": "unpinia",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Configurable persistence, rehydration and undo/redo (temporal) history for Pinia stores.",
+  "author": "Bamdad Espahbod (https://github.com/bespahbod)",
+  "license": "MIT",
+  "homepage": "https://github.com/bespahbod/unpinia#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bespahbod/unpinia.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bespahbod/unpinia/issues"
+  },
+  "keywords": [
+    "vue",
+    "store",
+    "pinia",
+    "persistence",
+    "pinia-plugin",
+    "undo",
+    "redo",
+    "history",
+    "temporal",
+    "time-travel",
+    "nuxt"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --dts --format esm,cjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "pinia": ">=3.0.0",
+    "vue": ">=3.0.0"
+  },
+  "dependencies": {
+    "deep-pick-omit": "^1.2.1",
+    "defu": "^6.1.4",
+    "destr": "^2.0.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.2.1",
+    "happy-dom": "^15.11.7",
+    "pinia": "^3.0.3",
+    "tsup": "^8.5.0",
+    "typescript": "~5.9.2",
+    "vitest": "^2.1.9",
+    "vue": "^3.5.18"
+  }
+}
